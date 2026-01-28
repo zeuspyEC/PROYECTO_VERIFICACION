@@ -1,0 +1,32 @@
+# Django
+Django>=4.2,<5.0
+django-crispy-forms>=2.1
+crispy-bootstrap5>=2024.2
+
+# Firebase
+firebase-admin>=6.4.0
+google-cloud-firestore>=2.14.0
+
+# Testing - BDD
+behave>=1.2.6
+behave-django>=1.4.0
+
+# Testing - TDD
+pytest>=8.0.0
+pytest-django>=4.7.0
+pytest-cov>=4.1.0
+pytest-mock>=3.12.0
+
+# Utilities
+python-dotenv>=1.0.0
+python-dateutil>=2.8.2
+
+# PDF Processing
+PyMuPDF>=1.23.0
+
+# Web
+whitenoise>=6.6.0
+gunicorn>=21.2.0
+
+# Cloud Deployment
+google-cloud-secret-manager>=2.18.0

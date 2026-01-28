@@ -1,0 +1,116 @@
+% Bank Statement Template for Testing
+% Compile with: pdflatex bank_statement_template.tex
+\documentclass[a4paper,10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+
+\geometry{margin=2cm}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+
+% Colors
+\definecolor{bankblue}{RGB}{0, 51, 102}
+\definecolor{bankgray}{RGB}{128, 128, 128}
+
+\begin{document}
+
+% Header
+\begin{center}
+{\color{bankblue}\LARGE\textbf{BANCO NACIONAL DE MEXICO}}\\[0.2cm]
+{\color{bankblue}\large Estado de Cuenta / Account Statement}\\[0.3cm]
+\rule{16cm}{2pt}
+\end{center}
+
+\vspace{0.5cm}
+
+% Account Information - Two columns
+\begin{tabular}{p{8cm}p{8cm}}
+\textbf{Titular de la Cuenta:} & \textbf{Numero de Cuenta:}\\
+JUAN CARLOS GARCIA MARTINEZ & 1234-5678-9012-3456\\[0.3cm]
+
+\textbf{Direccion:} & \textbf{Tipo de Cuenta:}\\
+Av. Reforma 123, Col. Centro & Cuenta de Cheques\\
+Ciudad de Mexico, CP 06000 & \\[0.3cm]
+
+\textbf{RFC:} & \textbf{CLABE:}\\
+GAMJ850315ABC & 012180012345678901\\[0.3cm]
+
+\textbf{Periodo del Estado de Cuenta:} & \textbf{Fecha de Emision:}\\
+01/DIC/2024 - 31/DIC/2024 & 02/ENE/2025\\
+\end{tabular}
+
+\vspace{0.5cm}
+\rule{16cm}{1pt}
+
+% Summary
+\vspace{0.5cm}
+\begin{center}
+{\color{bankblue}\large\textbf{RESUMEN DE CUENTA}}
+\end{center}
+
+\begin{tabular}{|l|r|}
+\hline
+\textbf{Concepto} & \textbf{Monto (MXN)}\\
+\hline
+Saldo Inicial & \$125,450.00\\
+Total Depositos & \$85,000.00\\
+Total Retiros & \$42,350.00\\
+Comisiones & \$150.00\\
+\hline
+\textbf{Saldo Final} & \textbf{\$167,950.00}\\
+\hline
+\end{tabular}
+
+\vspace{0.5cm}
+
+% Transactions
+\begin{center}
+{\color{bankblue}\large\textbf{DETALLE DE MOVIMIENTOS}}
+\end{center}
+
+\begin{tabular}{|c|l|l|r|r|}
+\hline
+\textbf{Fecha} & \textbf{Descripcion} & \textbf{Referencia} & \textbf{Cargo} & \textbf{Abono}\\
+\hline
+01/DIC/2024 & Saldo Anterior & - & - & \$125,450.00\\
+\hline
+05/DIC/2024 & Deposito Nomina & DEP-001234 & - & \$45,000.00\\
+\hline
+08/DIC/2024 & Pago Servicios Luz & CFE-789456 & \$1,250.00 & -\\
+\hline
+10/DIC/2024 & Transferencia SPEI & REF-456789 & \$15,000.00 & -\\
+\hline
+15/DIC/2024 & Retiro Cajero & ATM-123456 & \$5,000.00 & -\\
+\hline
+20/DIC/2024 & Deposito Transferencia & TRF-987654 & - & \$40,000.00\\
+\hline
+22/DIC/2024 & Pago Tarjeta Credito & TDC-654321 & \$18,000.00 & -\\
+\hline
+28/DIC/2024 & Comision Manejo Cuenta & COM-000001 & \$150.00 & -\\
+\hline
+30/DIC/2024 & Retiro Ventanilla & VEN-111222 & \$2,950.00 & -\\
+\hline
+\end{tabular}
+
+\vspace{1cm}
+
+% Footer
+\rule{16cm}{1pt}
+\begin{center}
+\small
+\textbf{Banco Nacional de Mexico, S.A.}\\
+Av. Paseo de la Reforma 500, Col. Juarez, Ciudad de Mexico\\
+Tel: 55 1234 5678 | www.banconacional.com.mx\\[0.3cm]
+\textit{Este documento es un comprobante oficial de movimientos bancarios}\\
+\textit{Conserve este estado de cuenta para cualquier aclaracion}
+\end{center}
+
+\end{document}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Immigration CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-upload me-2"></i>{{ title }}
+                    <small class="text-muted ms-2">para {{ client.full_name }}</small>
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Documento *</label>
+                        {{ form.document_type }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nombre del Archivo *</label>
+                        {{ form.file_name }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">URL del Archivo *</label>
+                        {{ form.file_url }}
+                        <small class="text-muted">Ingrese la URL donde está alojado el documento</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fecha de Vencimiento</label>
+                        {{ form.expiration_date }}
+                        <small class="text-muted">Requerido para pasaportes y estados bancarios</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Notas</label>
+                        {{ form.notes }}
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'client_detail' client.id %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-upload me-2"></i>Subir Documento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

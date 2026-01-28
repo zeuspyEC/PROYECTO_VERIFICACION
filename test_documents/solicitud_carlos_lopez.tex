@@ -1,0 +1,174 @@
+% Visa Application Form Template for Testing PDF Extraction
+% Client: CARLOS ANDRES LOPEZ MENDOZA
+% Compile with: pdflatex solicitud_carlos_lopez.tex
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{array}
+\usepackage{tabularx}
+
+\geometry{margin=2cm}
+\pagestyle{fancy}
+
+% Colors
+\definecolor{formblue}{RGB}{0, 51, 102}
+\definecolor{formlightgray}{RGB}{245, 245, 245}
+\definecolor{formborder}{RGB}{180, 180, 180}
+
+% Header
+\fancyhf{}
+\fancyhead[C]{\color{formblue}\bfseries CONSULADO GENERAL}
+\fancyfoot[C]{\footnotesize\color{gray} Documento generado para pruebas del sistema de extraccion de datos.}
+\renewcommand{\headrulewidth}{2pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{formblue}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.5pt}
+
+\begin{document}
+
+% Title
+\begin{center}
+{\color{formblue}\rule{\textwidth}{3pt}}
+
+\vspace{0.5cm}
+
+{\Huge\bfseries\color{formblue} FORMULARIO DE SOLICITUD DE VISA}
+
+\vspace{0.3cm}
+
+{\large Ref: SOL-2026-00148 \hfill Fecha: 28/01/2026}
+
+\vspace{0.3cm}
+
+{\color{formblue}\rule{\textwidth}{1pt}}
+\end{center}
+
+\vspace{0.5cm}
+
+% ============================================================
+% SECTION 1: DATOS PERSONALES
+% ============================================================
+\noindent
+\colorbox{formblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{%
+\centering\color{white}\bfseries\large DATOS PERSONALES}}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{4.5cm}|X|}
+\hline
+Nombre Completo: & CARLOS ANDRES LOPEZ MENDOZA \\
+\hline
+Fecha de Nacimiento: & 10/11/1988 \\
+\hline
+Nacionalidad: & COLOMBIANA \\
+\hline
+Email: & carlos.lopez@email.com \\
+\hline
+Telefono: & +57 310 456 7890 \\
+\hline
+Direccion: & Calle 72 \#10-25, Bogota, Colombia \\
+\hline
+\end{tabularx}
+
+\vspace{0.5cm}
+
+% ============================================================
+% SECTION 2: DATOS DE VIAJE
+% ============================================================
+\noindent
+\colorbox{formblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{%
+\centering\color{white}\bfseries\large DATOS DE VIAJE}}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{4.5cm}|X|}
+\hline
+Tipo de Visa: & Turismo \\
+\hline
+Pais de Destino: & Canada \\
+\hline
+Categoria de Visa: & Visitor \\
+\hline
+\end{tabularx}
+
+\vspace{0.5cm}
+
+% ============================================================
+% SECTION 3: DATOS DEL PASAPORTE
+% ============================================================
+\noindent
+\colorbox{formblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{%
+\centering\color{white}\bfseries\large DATOS DEL PASAPORTE}}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{4.5cm}|X|}
+\hline
+Pasaporte No.: & C45678901 \\
+\hline
+Fecha de Emision: & 01/06/2022 \\
+\hline
+Fecha de Vencimiento: & 01/06/2032 \\
+\hline
+\end{tabularx}
+
+\vspace{0.5cm}
+
+% ============================================================
+% SECTION 4: INFORMACION LABORAL
+% ============================================================
+\noindent
+\colorbox{formblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{%
+\centering\color{white}\bfseries\large INFORMACION LABORAL}}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{4.5cm}|X|}
+\hline
+Empresa Actual: & CONSTRUCTORA ANDINA LTDA \\
+\hline
+Cargo: & Director de Proyectos \\
+\hline
+Salario Mensual: & \$4,200.00 \\
+\hline
+\end{tabularx}
+
+\vspace{0.5cm}
+
+% ============================================================
+% SECTION 5: OBSERVACIONES
+% ============================================================
+\noindent
+\colorbox{formblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{%
+\centering\color{white}\bfseries\large OBSERVACIONES}}
+
+\vspace{0.3cm}
+
+\noindent
+\fbox{\parbox{\dimexpr\textwidth-2\fboxsep}{%
+\vspace{0.3cm}
+Observaciones: Viaje turistico planificado para visitar familiares en Toronto. Duracion estimada de 3 semanas.
+\vspace{0.3cm}
+}}
+
+\vspace{1cm}
+
+% Signature area
+\begin{center}
+\rule{6cm}{0.5pt}
+
+\textbf{Firma del Solicitante}
+
+\vspace{0.5cm}
+
+{\small Declaro que la informacion proporcionada es veridica y completa.}
+\end{center}
+
+\end{document}

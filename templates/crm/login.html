@@ -1,0 +1,61 @@
+{% extends 'base_auth.html' %}
+
+{% block title %}Iniciar Sesión - Immigration CRM{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <div class="auth-header">
+        <div class="auth-logo">
+            <i class="bi bi-globe2"></i>
+        </div>
+        <h1 class="auth-title">Immigration CRM</h1>
+        <p class="auth-subtitle">Inicia sesión en tu cuenta</p>
+    </div>
+
+    <div class="auth-body">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label" for="id_email">Email</label>
+                <input type="email"
+                       name="email"
+                       id="id_email"
+                       class="form-control"
+                       placeholder="correo@ejemplo.com"
+                       required
+                       autocomplete="email">
+                {% if form.email.errors %}
+                <div class="text-danger">{{ form.email.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" for="id_password">Contraseña</label>
+                <input type="password"
+                       name="password"
+                       id="id_password"
+                       class="form-control"
+                       placeholder="••••••••"
+                       required
+                       autocomplete="current-password">
+                {% if form.password.errors %}
+                <div class="text-danger">{{ form.password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+            </button>
+        </form>
+
+        <div class="divider">
+            <span>o</span>
+        </div>
+
+        <p class="auth-footer">
+            ¿No tienes cuenta? <a href="{% url 'register' %}">Regístrate aquí</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

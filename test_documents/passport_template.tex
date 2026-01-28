@@ -1,0 +1,96 @@
+% Passport Template for Testing PDF Extraction
+% Compile with: pdflatex passport_template.tex
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+
+\geometry{margin=1.5cm}
+\pagestyle{empty}
+
+% Colors
+\definecolor{passportblue}{RGB}{0, 51, 102}
+\definecolor{goldaccent}{RGB}{218, 165, 32}
+
+\begin{document}
+
+% Header
+\begin{center}
+{\color{passportblue}\rule{\textwidth}{3pt}}
+\vspace{0.5cm}
+
+{\Huge\bfseries\color{passportblue} ESTADOS UNIDOS MEXICANOS}
+
+\vspace{0.3cm}
+{\Large\bfseries PASAPORTE / PASSPORT}
+
+\vspace{0.3cm}
+{\color{passportblue}\rule{\textwidth}{1pt}}
+\end{center}
+
+\vspace{1cm}
+
+% Main Data
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+\multicolumn{2}{|c|}{\cellcolor{passportblue}\color{white}\bfseries DATOS PERSONALES / PERSONAL DATA} \\
+\hline
+\textbf{Apellidos / Surname:} & \textbf{PEREZ LOPEZ} \\
+\hline
+\textbf{Nombres / Given Names:} & \textbf{JUAN CARLOS} \\
+\hline
+\textbf{Nacionalidad / Nationality:} & MEXICANA / MEXICAN \\
+\hline
+\textbf{Fecha de Nacimiento / Date of Birth:} & 15/MAR/1985 \\
+\hline
+\textbf{Lugar de Nacimiento / Place of Birth:} & CIUDAD DE MEXICO, MEX \\
+\hline
+\textbf{Sexo / Sex:} & M \\
+\hline
+\end{tabularx}
+
+\vspace{1cm}
+
+% Passport Data
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+\multicolumn{2}{|c|}{\cellcolor{passportblue}\color{white}\bfseries DATOS DEL PASAPORTE / PASSPORT DATA} \\
+\hline
+\textbf{Pasaporte No. / Passport No.:} & \textbf{G12345678} \\
+\hline
+\textbf{Fecha de Expedicion / Date of Issue:} & 01/ENE/2020 \\
+\hline
+\textbf{Fecha de Caducidad / Expiration Date:} & 01/ENE/2030 \\
+\hline
+\textbf{Autoridad / Authority:} & SRE / MEXICO \\
+\hline
+\end{tabularx}
+
+\vspace{2cm}
+
+% Machine Readable Zone (MRZ)
+\begin{center}
+\fbox{
+\begin{minipage}{0.9\textwidth}
+\ttfamily\small
+P<MEXPEREZ<LOPEZ<<JUAN<CARLOS<<<<<<<<<<<<<<<\\
+G12345678<5MEX8503151M3001017<<<<<<<<<<<<<<02
+\end{minipage}
+}
+\end{center}
+
+\vspace{1cm}
+
+% Footer
+\begin{center}
+{\small\color{gray} Este documento es solo para pruebas del sistema de extraccion de datos.}
+
+{\small\color{gray} This document is for testing the data extraction system only.}
+\end{center}
+
+\end{document}

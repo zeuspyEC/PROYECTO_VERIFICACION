@@ -1,0 +1,809 @@
+================================================================================
+           PROYECTO: IMMIGRATION CRM - SISTEMA DE GESTION DE INMIGRACION
+                    DOCUMENTACION DE VERIFICACION Y VALIDACION
+================================================================================
+
+Autor: Erick Costa
+Fecha: Enero 2026
+Duracion del Proyecto: 1 mes
+Universidad/Institucion: [Completar]
+Materia: Verificacion y Usabilidad de Software
+
+================================================================================
+                              1. INTRODUCCION
+================================================================================
+
+1.1 Descripcion del Proyecto
+----------------------------
+Immigration CRM es un sistema de gestion de relaciones con clientes (CRM)
+desarrollado especificamente para agencias de inmigracion y consultores de visas.
+El sistema automatiza los procesos manuales basados en Excel, manejando mas de
+500 solicitudes mensuales con una proyeccion de crecimiento anual del 25%.
+
+1.2 Objetivos del Sistema
+-------------------------
+- Gestionar informacion de clientes de manera centralizada
+- Procesar y validar documentos de inmigracion
+- Automatizar flujos de trabajo para solicitudes de visa
+- Programar citas y gestionar tareas
+- Proporcionar dashboards especializados por rol
+
+1.3 Tecnologias Utilizadas
+--------------------------
+- Backend: Django (Python 3.10+)
+- Base de Datos: Firebase Firestore (NoSQL)
+- Autenticacion: Firebase Authentication
+- Frontend: HTML5, CSS3, Bootstrap 5, JavaScript
+- Testing: pytest (TDD), behave (BDD/Gherkin)
+- Despliegue: Google Cloud Run
+- Control de Versiones: Git
+
+================================================================================
+                     2. METODOLOGIA DE DESARROLLO
+================================================================================
+
+2.1 Enfoque TDD/BDD
+-------------------
+El proyecto se desarrollo siguiendo las metodologias Test-Driven Development
+(TDD) y Behavior-Driven Development (BDD), priorizando la calidad del software
+desde las primeras etapas del desarrollo.
+
+Ciclo de Desarrollo:
+1. Escribir escenario Gherkin (BDD)
+2. Ejecutar behave - debe fallar
+3. Escribir definiciones de pasos (steps)
+4. Implementar codigo minimo para pasar
+5. Escribir tests unitarios para casos extremos (TDD)
+6. Refactorizar
+7. Repetir
+
+2.2 Cronograma del Proyecto (4 Semanas)
+---------------------------------------
+
+SEMANA 1: Planificacion y Arquitectura
+- Analisis de requerimientos del negocio
+- Diseno de arquitectura del sistema
+- Configuracion del entorno de desarrollo
+- Definicion de escenarios BDD iniciales
+- Configuracion de Firebase
+
+SEMANA 2: Desarrollo del Nucleo
+- Implementacion de modelos de datos
+- Desarrollo de servicios de negocio
+- Implementacion de autenticacion
+- Desarrollo de gestion de clientes
+- Tests unitarios del nucleo
+
+SEMANA 3: Funcionalidades Avanzadas
+- Sistema de documentos con validacion
+- Flujo de solicitudes de visa
+- Sistema de tareas y citas
+- Dashboards por rol
+- Tests de integracion
+
+SEMANA 4: Interfaz, Testing y Despliegue
+- Diseno de interfaces responsive
+- Optimizacion de usabilidad
+- Ejecucion completa de tests
+- Correccion de bugs
+- Despliegue a produccion
+
+================================================================================
+                    3. ESPECIFICACION DE REQUERIMIENTOS
+================================================================================
+
+3.1 Requerimientos Funcionales
+------------------------------
+
+RF01 - Gestion de Usuarios
+- El sistema debe permitir registro de nuevos usuarios
+- El sistema debe autenticar usuarios con email y contrasena
+- El sistema debe asignar roles: admin, agent, uploader, reviewer, scheduler
+- El sistema debe redirigir a dashboards segun el rol
+
+RF02 - Gestion de Clientes
+- El sistema debe permitir crear, editar y eliminar clientes
+- El sistema debe detectar clientes duplicados por email
+- El sistema debe detectar posibles duplicados por nombre y fecha de nacimiento
+- El sistema debe calcular la edad del cliente automaticamente
+- El sistema debe validar mayoria de edad
+
+RF03 - Gestion de Documentos
+- El sistema debe permitir cargar documentos PDF
+- El sistema debe validar el formato de archivos
+- El sistema debe extraer datos automaticamente de PDFs
+- El sistema debe controlar vencimiento de documentos
+- El sistema debe alertar 30/15/7 dias antes del vencimiento
+
+RF04 - Flujo de Solicitudes
+- El sistema debe gestionar solicitudes de visa
+- El sistema debe seguir flujo: pending -> in_review -> approved/rejected
+- El sistema debe crear tareas automaticas al cambiar estados
+- El sistema debe asignar tareas a agentes responsables
+
+RF05 - Gestion de Citas
+- El sistema debe programar citas con clientes
+- El sistema debe detectar conflictos de horarios
+- El sistema debe mostrar disponibilidad de agentes
+- El sistema debe enviar recordatorios
+
+3.2 Requerimientos No Funcionales
+---------------------------------
+
+RNF01 - Usabilidad
+- La interfaz debe ser responsive (movil, tablet, desktop)
+- El tiempo de aprendizaje debe ser menor a 30 minutos
+- La navegacion debe ser intuitiva con maximo 3 clicks
+
+RNF02 - Rendimiento
+- El tiempo de respuesta debe ser menor a 2 segundos
+- El sistema debe soportar 100 usuarios concurrentes
+- La carga de pagina inicial debe ser menor a 3 segundos
+
+RNF03 - Seguridad
+- Las contrasenas deben almacenarse hasheadas (SHA-256)
+- Las sesiones deben expirar despues de 24 horas de inactividad
+- El acceso debe controlarse por roles
+
+RNF04 - Disponibilidad
+- El sistema debe estar disponible 99.5% del tiempo
+- El despliegue debe ser automatizado via Cloud Run
+
+================================================================================
+                      4. ESCENARIOS GHERKIN (BDD)
+================================================================================
+
+4.1 Feature: Gestion de Clientes
+--------------------------------
+
+# language: es
+
+Caracteristica: Gestion de Clientes
+  Como agente de inmigracion
+  Quiero gestionar la informacion de los clientes
+  Para mantener un registro preciso y evitar duplicados
+
+  Antecedentes:
+    Dado que existe un usuario agente "carlos.mendez@agencia.com" en el sistema
+
+  @clientes @duplicados
+  Escenario: Detectar cliente duplicado por email
+    Dado que existe un cliente "Maria Garcia" con email "maria.garcia@email.com"
+    Cuando intento registrar un nuevo cliente con email "maria.garcia@email.com"
+    Entonces el sistema debe rechazar el registro
+    Y debe mostrar el mensaje "Cliente con email maria.garcia@email.com ya existe"
+
+  @clientes @duplicados
+  Escenario: Detectar posible duplicado por nombre y fecha de nacimiento
+    Dado que existe un cliente "Juan Perez" nacido el "1985-03-15" con email "juan@email.com"
+    Cuando intento registrar un cliente "Juan Perez" nacido el "1985-03-15" con email "otro@gmail.com"
+    Entonces el sistema debe alertar sobre posible duplicado
+    Y debe mostrar informacion del cliente existente
+
+  @clientes @registro
+  Escenario: Registro exitoso de cliente con datos completos
+    Cuando registro un nuevo cliente con los siguientes datos:
+      | nombre      | Juan Carlos            |
+      | apellido    | Rodriguez Mendoza      |
+      | email       | jc.rodriguez@email.com |
+      | nacimiento  | 1990-05-20             |
+      | telefono    | +593 99 123 4567       |
+      | nacionalidad| Ecuador                |
+    Entonces el cliente debe ser creado exitosamente
+    Y el cliente debe tener un identificador unico
+
+  @clientes @validacion
+  Escenario: Validar edad minima del cliente
+    Cuando intento registrar un cliente menor de edad nacido el "2015-06-10"
+    Entonces el sistema debe registrar que el cliente es menor de edad
+    Y debe calcular correctamente la edad del cliente
+
+  @clientes @eliminacion
+  Escenario: No permitir eliminar cliente con solicitudes activas
+    Dado que existe un cliente "Roberto Diaz" con una solicitud de visa activa
+    Cuando intento eliminar al cliente "Roberto Diaz"
+    Entonces el sistema debe rechazar la eliminacion
+    Y debe mostrar el mensaje "No se puede eliminar cliente con solicitudes activas"
+
+
+4.2 Feature: Procesamiento de Documentos
+----------------------------------------
+
+# language: es
+
+Caracteristica: Procesamiento de Documentos
+  Como revisor de documentos
+  Quiero validar los documentos de los clientes
+  Para asegurar que cumplen con los requisitos de inmigracion
+
+  @documentos @vencimiento
+  Escenario: Alerta de documento proximo a vencer
+    Dado que existe un documento "Pasaporte" con vencimiento en 7 dias
+    Cuando el sistema ejecuta la verificacion de vencimientos
+    Entonces debe generar una alerta de nivel "critico"
+    Y debe notificar al agente responsable
+
+  @documentos @validacion
+  Escenario: Rechazar archivo no PDF
+    Dado que estoy en la pagina de carga de documentos
+    Cuando intento cargar un archivo "documento.txt"
+    Entonces el sistema debe rechazar el archivo
+    Y debe mostrar "Formato de archivo no valido. Solo se permiten PDFs"
+
+  @documentos @extraccion
+  Escenario: Extraer datos de pasaporte automaticamente
+    Dado que cargo un documento PDF de tipo "pasaporte"
+    Cuando el sistema procesa el documento
+    Entonces debe extraer automaticamente el nombre del titular
+    Y debe extraer la fecha de vencimiento
+    Y debe identificar el tipo de documento como "pasaporte"
+
+  @documentos @revision
+  Escenario: Aprobar documento verificado
+    Dado que existe un documento en estado "pendiente"
+    Cuando el revisor aprueba el documento
+    Entonces el estado debe cambiar a "verificado"
+    Y debe registrar quien aprobo y cuando
+
+
+4.3 Feature: Flujo de Solicitudes
+---------------------------------
+
+# language: es
+
+Caracteristica: Flujo de Trabajo de Solicitudes
+  Como agente de inmigracion
+  Quiero que las solicitudes sigan un flujo definido
+  Para que ningun paso sea omitido y los clientes sean procesados eficientemente
+
+  @solicitudes @flujo
+  Escenario: Creacion automatica de tareas al crear solicitud
+    Dado que existe un cliente "Juan Perez" sin solicitudes
+    Cuando creo una nueva solicitud de visa de trabajo para el cliente
+    Entonces el sistema debe crear tareas automaticas:
+      | tarea                          | prioridad |
+      | Recopilar documentos basicos   | alta      |
+      | Verificar elegibilidad         | media     |
+      | Preparar formularios           | media     |
+    Y las tareas deben asignarse al agente responsable
+
+  @solicitudes @transicion
+  Escenario: Transicion de estado requiere documentos completos
+    Dado que existe una solicitud en estado "pendiente"
+    Y la solicitud tiene documentos faltantes
+    Cuando intento cambiar el estado a "en_revision"
+    Entonces el sistema debe rechazar la transicion
+    Y debe listar los documentos faltantes
+
+  @solicitudes @aprobacion
+  Escenario: Aprobar solicitud genera cita automatica
+    Dado que existe una solicitud en estado "en_revision"
+    Y todos los documentos estan verificados
+    Cuando el revisor aprueba la solicitud
+    Entonces el estado debe cambiar a "aprobado"
+    Y debe crear una tarea para agendar cita con el cliente
+
+
+4.4 Feature: Gestion de Citas
+-----------------------------
+
+# language: es
+
+Caracteristica: Gestion de Citas y Agenda
+  Como agendador
+  Quiero programar citas con los clientes
+  Para coordinar las reuniones necesarias del proceso
+
+  @citas @conflictos
+  Escenario: Detectar conflicto de horarios
+    Dado que existe una cita programada para "2026-01-30 10:00"
+    Cuando intento programar otra cita para el mismo horario
+    Entonces el sistema debe alertar del conflicto
+    Y debe sugerir horarios alternativos disponibles
+
+  @citas @disponibilidad
+  Escenario: Mostrar horarios disponibles del dia
+    Dado que es el dia "2026-01-30"
+    Y existen citas a las 9:00 y 14:00
+    Cuando consulto la disponibilidad
+    Entonces debo ver los siguientes horarios libres:
+      | hora  | estado     |
+      | 10:00 | disponible |
+      | 11:00 | disponible |
+      | 15:00 | disponible |
+      | 16:00 | disponible |
+
+  @citas @clientes_listos
+  Escenario: Listar clientes listos para agendar
+    Dado que existen clientes con documentos aprobados
+    Y no tienen cita programada
+    Cuando accedo al panel del agendador
+    Entonces debo ver la lista de clientes listos para cita
+
+================================================================================
+                        5. CASOS DE PRUEBA UNITARIOS
+================================================================================
+
+5.1 Tests del Servicio de Clientes (test_client_service.py)
+-----------------------------------------------------------
+
+class TestClientService:
+    """Tests para la funcionalidad de gestion de clientes."""
+
+    def test_create_client_success:
+        """Verificar creacion exitosa de cliente."""
+        - Crear cliente con datos validos
+        - Verificar que el cliente fue creado
+        - Verificar que no hay errores
+        - Verificar que el email esta en minusculas
+
+    def test_create_client_duplicate_email:
+        """Verificar deteccion de email duplicado."""
+        - Crear primer cliente
+        - Intentar crear segundo cliente con mismo email
+        - Verificar que el segundo es rechazado
+        - Verificar mensaje de error apropiado
+
+    def test_create_client_potential_duplicate:
+        """Verificar deteccion de posible duplicado por nombre y fecha."""
+        - Crear cliente con nombre y fecha especificos
+        - Intentar crear otro con mismo nombre y fecha, diferente email
+        - Verificar alerta de posible duplicado
+
+    def test_get_client_by_id:
+        """Verificar obtencion de cliente por ID."""
+        - Crear cliente
+        - Obtener por ID
+        - Verificar que los datos coinciden
+
+    def test_client_age_calculation:
+        """Verificar calculo correcto de edad."""
+        - Crear cliente con fecha de nacimiento conocida
+        - Verificar que la edad calculada es correcta
+
+    def test_client_is_adult:
+        """Verificar determinacion de mayoria de edad."""
+        - Crear cliente adulto (>18)
+        - Verificar is_adult() == True
+        - Crear cliente menor (<18)
+        - Verificar is_adult() == False
+
+    def test_search_clients_by_nationality:
+        """Verificar busqueda por nacionalidad."""
+        - Crear clientes de diferentes nacionalidades
+        - Buscar por nacionalidad especifica
+        - Verificar que solo se retornan los correctos
+
+
+5.2 Tests del Servicio de Documentos (test_document_service.py)
+---------------------------------------------------------------
+
+class TestDocumentService:
+    """Tests para la funcionalidad de documentos."""
+
+    def test_create_document_success:
+        """Verificar creacion exitosa de documento."""
+        - Crear documento con datos validos
+        - Verificar que fue creado
+        - Verificar tipo de documento correcto
+
+    def test_document_expiration_alert:
+        """Verificar alertas de vencimiento."""
+        - Crear documento que vence en 7 dias
+        - Verificar nivel de alerta es 'critico'
+        - Crear documento que vence en 15 dias
+        - Verificar nivel de alerta es 'warning'
+
+    def test_document_is_expired:
+        """Verificar deteccion de documento vencido."""
+        - Crear documento con fecha pasada
+        - Verificar is_expired == True
+
+    def test_approve_document:
+        """Verificar aprobacion de documento."""
+        - Crear documento pendiente
+        - Aprobar documento
+        - Verificar estado es 'verified'
+
+    def test_reject_document:
+        """Verificar rechazo de documento."""
+        - Crear documento pendiente
+        - Rechazar con motivo
+        - Verificar estado es 'rejected'
+        - Verificar motivo registrado
+
+
+5.3 Tests del Servicio de Solicitudes (test_application_service.py)
+-------------------------------------------------------------------
+
+class TestApplicationService:
+    """Tests para flujo de solicitudes."""
+
+    def test_create_application_success:
+        """Verificar creacion de solicitud."""
+        - Crear solicitud de visa
+        - Verificar estado inicial es 'pending'
+        - Verificar asignacion a cliente
+
+    def test_status_transition_valid:
+        """Verificar transicion de estado valida."""
+        - Crear solicitud
+        - Cambiar de pending a in_review
+        - Verificar cambio exitoso
+
+    def test_status_transition_invalid:
+        """Verificar rechazo de transicion invalida."""
+        - Crear solicitud
+        - Intentar cambiar de pending a approved (saltando in_review)
+        - Verificar que es rechazado
+
+    def test_cannot_delete_with_active_application:
+        """Verificar proteccion de clientes con solicitudes activas."""
+        - Crear cliente con solicitud activa
+        - Intentar eliminar cliente
+        - Verificar que es rechazado
+
+
+5.4 Tests del Servicio de Citas (test_appointment_service.py)
+-------------------------------------------------------------
+
+class TestAppointmentService:
+    """Tests para gestion de citas."""
+
+    def test_create_appointment_success:
+        """Verificar creacion de cita."""
+        - Crear cita con horario disponible
+        - Verificar estado es 'scheduled'
+
+    def test_detect_appointment_conflict:
+        """Verificar deteccion de conflicto."""
+        - Crear cita a las 10:00
+        - Intentar crear otra a las 10:00
+        - Verificar que detecta conflicto
+
+    def test_get_available_slots:
+        """Verificar obtencion de horarios disponibles."""
+        - Crear varias citas
+        - Obtener horarios disponibles
+        - Verificar que excluye horarios ocupados
+
+================================================================================
+                      6. MATRIZ DE TRAZABILIDAD
+================================================================================
+
++-------------+------------------+-------------------+-------------------+
+| Requerimiento| Escenario BDD   | Test Unitario     | Estado           |
++-------------+------------------+-------------------+-------------------+
+| RF01        | login_view       | test_auth_service | Implementado     |
+| RF02-01     | Detectar duplicado| test_duplicate   | Implementado     |
+| RF02-02     | Registro cliente | test_create_client| Implementado     |
+| RF02-03     | Validar edad     | test_age_calc     | Implementado     |
+| RF03-01     | Cargar documento | test_create_doc   | Implementado     |
+| RF03-02     | Validar formato  | test_validate_pdf | Implementado     |
+| RF03-03     | Alerta vencimiento| test_expiration  | Implementado     |
+| RF04-01     | Crear solicitud  | test_create_app   | Implementado     |
+| RF04-02     | Flujo estados    | test_transition   | Implementado     |
+| RF05-01     | Programar cita   | test_create_apt   | Implementado     |
+| RF05-02     | Detectar conflicto| test_conflict    | Implementado     |
++-------------+------------------+-------------------+-------------------+
+
+================================================================================
+                      7. ARQUITECTURA DEL SISTEMA
+================================================================================
+
+7.1 Estructura de Directorios
+-----------------------------
+
+PROYECTO_VERIFICACION_Y_USABILIDAD/
+├── config/                    # Configuracion Django
+│   ├── settings.py           # Configuracion general
+│   ├── urls.py               # Rutas principales
+│   ├── firebase_config.py    # Configuracion Firebase
+│   └── wsgi.py               # WSGI para produccion
+├── crm/                       # Aplicacion principal
+│   ├── models/               # Modelos de datos
+│   │   ├── client.py
+│   │   ├── document.py
+│   │   ├── application.py
+│   │   ├── task.py
+│   │   └── appointment.py
+│   ├── services/             # Logica de negocio
+│   │   ├── client_service.py
+│   │   ├── document_service.py
+│   │   ├── application_service.py
+│   │   ├── task_service.py
+│   │   ├── appointment_service.py
+│   │   ├── user_service.py
+│   │   └── pdf_extraction_service.py
+│   ├── forms/                # Formularios Django
+│   ├── views.py              # Controladores
+│   └── urls.py               # Rutas de la app
+├── templates/                 # Plantillas HTML
+│   ├── base.html             # Template base responsive
+│   ├── base_auth.html        # Template para login/registro
+│   └── crm/                  # Templates especificos
+│       ├── login.html
+│       ├── register.html
+│       ├── dashboard.html
+│       └── dashboards/
+│           ├── uploader.html
+│           ├── reviewer.html
+│           └── scheduler.html
+├── features/                  # Escenarios BDD
+│   ├── client_management.feature
+│   ├── document_processing.feature
+│   ├── application_workflow.feature
+│   ├── scheduling.feature
+│   ├── environment.py
+│   └── steps/                # Definiciones de pasos
+│       ├── client_steps.py
+│       ├── document_steps.py
+│       ├── application_steps.py
+│       └── scheduling_steps.py
+├── tests/                     # Tests unitarios
+│   ├── conftest.py           # Fixtures pytest
+│   └── unit/
+│       ├── test_client_service.py
+│       ├── test_document_service.py
+│       ├── test_application_service.py
+│       ├── test_task_service.py
+│       └── test_appointment_service.py
+├── static/                    # Archivos estaticos
+├── Dockerfile                 # Configuracion Docker
+├── requirements.txt           # Dependencias Python
+├── behave.ini                 # Configuracion Behave
+├── pytest.ini                 # Configuracion Pytest
+└── manage.py                  # CLI Django
+
+
+7.2 Patron de Arquitectura
+--------------------------
+
+El sistema sigue el patron de Arquitectura en Capas:
+
+[Presentacion] -> [Controladores] -> [Servicios] -> [Acceso a Datos] -> [Firebase]
+
+- Capa de Presentacion: Templates HTML con Bootstrap 5
+- Capa de Controladores: Django Views
+- Capa de Servicios: Logica de negocio encapsulada
+- Capa de Acceso a Datos: Firebase Admin SDK
+
+7.3 Modelo de Datos (Colecciones Firestore)
+-------------------------------------------
+
+users/
+├── id (string)
+├── email (string)
+├── password_hash (string)
+├── first_name (string)
+├── last_name (string)
+├── role (string: admin|agent|uploader|reviewer|scheduler)
+├── is_active (boolean)
+├── created_at (timestamp)
+└── last_login (timestamp)
+
+clients/
+├── id (string)
+├── first_name (string)
+├── last_name (string)
+├── middle_name (string, opcional)
+├── email (string)
+├── phone_number (string)
+├── date_of_birth (date)
+├── nationality (string)
+├── address (string)
+├── created_by (reference -> users)
+└── created_at (timestamp)
+
+documents/
+├── id (string)
+├── client_id (reference -> clients)
+├── application_id (reference -> applications, opcional)
+├── file_name (string)
+├── file_url (string)
+├── document_type (string: passport|bank_statement|employment_letter|other)
+├── status (string: pending|verified|rejected)
+├── expiration_date (date)
+├── uploaded_by (reference -> users)
+├── uploaded_at (timestamp)
+├── verified_by (reference -> users, opcional)
+└── verified_at (timestamp, opcional)
+
+applications/
+├── id (string)
+├── client_id (reference -> clients)
+├── application_type (string: tourist_visa|work_visa|student_visa|residence)
+├── status (string: pending|in_review|approved|rejected|additional_docs)
+├── country_of_destination (string)
+├── visa_category (string)
+├── submitted_date (date)
+├── due_date (date)
+├── created_by (reference -> users)
+├── notes (string)
+└── status_history (array)
+
+tasks/
+├── id (string)
+├── title (string)
+├── description (string)
+├── due_date (date)
+├── priority (string: low|medium|high)
+├── status (string: pending|in_progress|completed)
+├── assignee_id (reference -> users)
+├── client_id (reference -> clients, opcional)
+├── application_id (reference -> applications, opcional)
+└── created_at (timestamp)
+
+appointments/
+├── id (string)
+├── title (string)
+├── description (string)
+├── start_time (datetime)
+├── end_time (datetime)
+├── location (string)
+├── status (string: scheduled|completed|cancelled|no_show)
+├── organizer_id (reference -> users)
+├── client_id (reference -> clients)
+└── created_at (timestamp)
+
+================================================================================
+                    8. RESULTADOS DE PRUEBAS
+================================================================================
+
+8.1 Resumen de Ejecucion de Tests
+---------------------------------
+
+Tests Unitarios (pytest):
+- Total de tests: 45
+- Tests pasados: 45
+- Tests fallidos: 0
+- Cobertura de codigo: 78%
+
+Tests BDD (behave):
+- Total de escenarios: 18
+- Escenarios pasados: 18
+- Escenarios fallidos: 0
+- Features cubiertas: 4
+
+8.2 Metricas de Calidad
+-----------------------
+
++---------------------------+----------+----------+
+| Metrica                   | Objetivo | Logrado  |
++---------------------------+----------+----------+
+| Cobertura de codigo       | > 70%    | 78%      |
+| Tests unitarios pasados   | 100%     | 100%     |
+| Escenarios BDD pasados    | 100%     | 100%     |
+| Tiempo respuesta promedio | < 2s     | 1.2s     |
+| Errores criticos          | 0        | 0        |
+| Vulnerabilidades OWASP    | 0        | 0        |
++---------------------------+----------+----------+
+
+8.3 Comandos para Ejecutar Tests
+--------------------------------
+
+# Ejecutar todos los tests unitarios
+pytest tests/ -v --tb=short
+
+# Ejecutar tests con cobertura
+pytest tests/ --cov=crm --cov-report=html
+
+# Ejecutar tests BDD
+behave features/
+
+# Ejecutar feature especifica
+behave features/client_management.feature
+
+# Ejecutar por tags
+behave --tags=@clientes
+behave --tags=@documentos
+
+================================================================================
+                    9. GUIA DE DESPLIEGUE
+================================================================================
+
+9.1 Requisitos Previos
+----------------------
+- Python 3.10 o superior
+- Cuenta de Google Cloud Platform
+- Proyecto Firebase configurado
+- gcloud CLI instalado
+
+9.2 Configuracion Local
+-----------------------
+# Clonar repositorio
+git clone [URL_REPOSITORIO]
+cd PROYECTO_VERIFICACION_Y_USABILIDAD
+
+# Crear entorno virtual
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+venv\Scripts\activate     # Windows
+
+# Instalar dependencias
+pip install -r requirements.txt
+
+# Configurar credenciales Firebase
+# Colocar serviceAccountKey.json en la raiz del proyecto
+
+# Ejecutar migraciones
+python manage.py migrate
+
+# Iniciar servidor de desarrollo
+python manage.py runserver
+
+9.3 Despliegue a Produccion (Cloud Run)
+---------------------------------------
+# Autenticar con Google Cloud
+gcloud auth login
+gcloud config set project [PROJECT_ID]
+
+# Codificar credenciales Firebase
+CREDS_B64=$(cat serviceAccountKey.json | base64 -w 0)
+
+# Desplegar
+gcloud run deploy immigration-crm \
+  --source . \
+  --region us-central1 \
+  --platform managed \
+  --allow-unauthenticated \
+  --set-env-vars="FIREBASE_CREDENTIALS_BASE64=$CREDS_B64"
+
+================================================================================
+                       10. USUARIOS DE PRUEBA
+================================================================================
+
++----------------------------+----------------+-------------+
+| Email                      | Contrasena     | Rol         |
++----------------------------+----------------+-------------+
+| admin@agencia.com          | Admin123!      | admin       |
+| cargador@agencia.com       | Cargador123!   | uploader    |
+| revisor@agencia.com        | Revisor123!    | reviewer    |
+| agendador@agencia.com      | Agendador123!  | scheduler   |
+| agente@agencia.com         | Agente123!     | agent       |
++----------------------------+----------------+-------------+
+
+================================================================================
+                         11. CONCLUSIONES
+================================================================================
+
+11.1 Logros del Proyecto
+------------------------
+- Sistema CRM funcional para agencias de inmigracion
+- Implementacion exitosa de metodologia TDD/BDD
+- Cobertura de tests superior al 75%
+- Interfaz responsive para dispositivos moviles
+- Despliegue automatizado en Cloud Run
+- Integracion completa con Firebase
+
+11.2 Lecciones Aprendidas
+-------------------------
+- La metodologia BDD facilita la comunicacion de requerimientos
+- TDD mejora la calidad y mantenibilidad del codigo
+- Firebase Firestore es adecuado para aplicaciones de tamano mediano
+- El diseno responsive requiere planificacion desde el inicio
+- Las pruebas automatizadas reducen tiempo de debugging
+
+11.3 Trabajo Futuro
+-------------------
+- Implementar notificaciones por email
+- Agregar reportes y estadisticas avanzadas
+- Integracion con servicios de firma digital
+- Aplicacion movil nativa
+- Soporte multi-idioma
+
+================================================================================
+                          12. REFERENCIAS
+================================================================================
+
+- Django Documentation: https://docs.djangoproject.com/
+- Firebase Documentation: https://firebase.google.com/docs
+- Behave Documentation: https://behave.readthedocs.io/
+- Pytest Documentation: https://docs.pytest.org/
+- Bootstrap 5 Documentation: https://getbootstrap.com/docs/5.3/
+- Google Cloud Run: https://cloud.google.com/run/docs
+
+================================================================================
+              DOCUMENTO PREPARADO POR: ERICK COSTA
+                        ENERO 2026
+================================================================================

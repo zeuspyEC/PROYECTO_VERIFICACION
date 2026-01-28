@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel de Revisión - Immigration CRM{% endblock %}
+
+{% block extra_css %}
+<style>
+    .doc-card {
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    .doc-card:hover,
+    .doc-card.selected {
+        background: #f8fafc;
+    }
+    .doc-queue {
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+    @media (max-width: 991.98px) {
+        .doc-queue {
+            max-height: 40vh;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+        <div>
+            <h1 class="page-title">Panel de Revisión</h1>
+            <p class="page-subtitle mb-0">Rol: Revisor / Validador</p>
+        </div>
+        <span class="badge bg-warning text-dark fs-6">{{ pending_count }} pendientes</span>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-4">
+        <div class="stat-card text-center">
+            <div class="stat-value text-success">{{ stats.approved|default:0 }}</div>
+            <div class="stat-label">Aprobados</div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="stat-card text-center">
+            <div class="stat-value text-danger">{{ stats.rejected|default:0 }}</div>
+            <div class="stat-label">Rechazados</div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="stat-card text-center">
+            <div class="stat-value text-warning">{{ pending_count }}</div>
+            <div class="stat-label">En Cola</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Document Queue -->
+    <div class="col-12 col-lg-5">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-inbox me-2"></i>Cola de Documentos
+            </div>
+            <div class="doc-queue">
+                {% if pending_docs %}
+                {% for doc in pending_docs %}
+                <div class="doc-card border-bottom p-3" data-doc-id="{{ doc.id }}" onclick="selectDocument(this, '{{ doc.id }}', '{{ doc.file_name }}', '{{ doc.document_type.value }}')">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="flex-shrink-0">
+                            {% if doc.document_type.value == 'passport' %}
+                            <i class="bi bi-passport text-primary fs-4"></i>
+                            {% elif doc.document_type.value == 'bank_statement' %}
+                            <i class="bi bi-bank text-success fs-4"></i>
+                            {% elif doc.document_type.value == 'employment_letter' %}
+                            <i class="bi bi-briefcase text-warning fs-4"></i>
+                            {% else %}
+                            <i class="bi bi-file-earmark-pdf text-danger fs-4"></i>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1 min-width-0">
+                            <div class="fw-semibold text-truncate">{{ doc.file_name }}</div>
+                            <small class="text-muted">{{ doc.document_type.value|title }}</small>
+                        </div>
+                        {% if doc.expiration_date %}
+                        <span class="badge bg-{{ doc.expiration_alert_level|default:'secondary' }} flex-shrink-0">
+                            {% if doc.is_expired %}Venc{% else %}{{ doc.days_until_expiration }}d{% endif %}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                    <span>No hay documentos pendientes</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Preview & Actions -->
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-eye me-2"></i>Vista Previa
+            </div>
+            <div class="card-body">
+                <!-- No Selection State -->
+                <div id="noSelection" class="text-center py-5 text-muted">
+                    <i class="bi bi-hand-index-thumb fs-1 d-block mb-3"></i>
+                    <p class="mb-0">Selecciona un documento de la lista</p>
+                </div>
+
+                <!-- Document Preview -->
+                <div id="documentPreview" style="display:none;">
+                    <div class="row g-3">
+                        <!-- PDF Icon & Download -->
+                        <div class="col-12 col-md-5">
+                            <div class="border rounded p-4 bg-light text-center">
+                                <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 4rem;"></i>
+                                <p class="mt-2 mb-2 fw-semibold text-truncate" id="previewFileName">documento.pdf</p>
+                                <p class="text-muted small mb-3" id="previewDocType">Tipo de documento</p>
+                                <a href="#" id="downloadLink" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="bi bi-download me-1"></i>Descargar
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Review Form -->
+                        <div class="col-12 col-md-7">
+                            <div class="mb-3">
+                                <label class="form-label">Observaciones</label>
+                                <textarea class="form-control" id="reviewNotes" rows="4" placeholder="Agregar notas de revisión..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <hr>
+                    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-between">
+                        <button class="btn btn-danger" onclick="rejectDocument()">
+                            <i class="bi bi-x-circle me-2"></i>Rechazar
+                        </button>
+                        <button class="btn btn-success" onclick="approveDocument()">
+                            <i class="bi bi-check-circle me-2"></i>Aprobar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentDocId = null;
+const csrfToken = '{{ csrf_token }}';
+
+function selectDocument(element, docId, fileName, docType) {
+    currentDocId = docId;
+
+    // Update UI
+    document.getElementById('noSelection').style.display = 'none';
+    document.getElementById('documentPreview').style.display = 'block';
+    document.getElementById('previewFileName').textContent = fileName;
+    document.getElementById('previewDocType').textContent = docType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+    document.getElementById('reviewNotes').value = '';
+
+    // Highlight selected
+    document.querySelectorAll('.doc-card').forEach(el => el.classList.remove('selected'));
+    element.classList.add('selected');
+}
+
+async function approveDocument() {
+    if (!currentDocId) return;
+    if (!confirm('¿Aprobar este documento?')) return;
+
+    try {
+        const response = await fetch(`/api/documents/${currentDocId}/approve/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            showToast('Documento aprobado', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast('Error: ' + result.error, 'danger');
+        }
+    } catch (error) {
+        showToast('Error de conexión', 'danger');
+    }
+}
+
+async function rejectDocument() {
+    if (!currentDocId) return;
+
+    const reason = document.getElementById('reviewNotes').value || prompt('Motivo del rechazo:');
+    if (!reason) return;
+
+    try {
+        const response = await fetch(`/api/documents/${currentDocId}/reject/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ reason: reason })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            showToast('Documento rechazado', 'warning');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast('Error: ' + result.error, 'danger');
+        }
+    } catch (error) {
+        showToast('Error de conexión', 'danger');
+    }
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} alert-floating`;
+    toast.innerHTML = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
+{% endblock %}

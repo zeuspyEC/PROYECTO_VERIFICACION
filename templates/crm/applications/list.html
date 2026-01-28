@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Solicitudes - Immigration CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Solicitudes</h2>
+</div>
+
+<!-- Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <p class="stat-number mb-0">{{ stats.total }}</p>
+                <small class="text-muted">Total</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body text-center">
+                <p class="stat-number mb-0">{{ stats.due_this_week }}</p>
+                <small class="text-muted">Vencen esta semana</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card danger">
+            <div class="card-body text-center">
+                <p class="stat-number mb-0">{{ stats.overdue }}</p>
+                <small class="text-muted">Vencidas</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body text-center">
+                <p class="stat-number mb-0">{{ stats.by_status.approved|default:0 }}</p>
+                <small class="text-muted">Aprobadas</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Overdue -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-triangle me-2"></i>Solicitudes Vencidas
+            </div>
+            <div class="card-body p-0">
+                {% if overdue %}
+                <ul class="list-group list-group-flush">
+                    {% for app in overdue %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <div>
+                            <strong>{{ app.application_type.value|title }}</strong>
+                            <br>
+                            <small class="text-muted">{{ app.country_of_destination }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-danger">{{ app.due_date }}</span>
+                            <br>
+                            <a href="{% url 'application_detail' app.id %}" class="btn btn-sm btn-outline-primary">Ver</a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-check-circle fs-1"></i>
+                    <p class="mb-0 mt-2">No hay solicitudes vencidas</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Due Soon -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <i class="bi bi-clock me-2"></i>Próximas a Vencer
+            </div>
+            <div class="card-body p-0">
+                {% if due_soon %}
+                <ul class="list-group list-group-flush">
+                    {% for app in due_soon %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <div>
+                            <strong>{{ app.application_type.value|title }}</strong>
+                            <br>
+                            <small class="text-muted">{{ app.country_of_destination }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-warning">{{ app.due_date }} ({{ app.days_until_due }} días)</span>
+                            <br>
+                            <a href="{% url 'application_detail' app.id %}" class="btn btn-sm btn-outline-primary">Ver</a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0">No hay solicitudes próximas a vencer</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

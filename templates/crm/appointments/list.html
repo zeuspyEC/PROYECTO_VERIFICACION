@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Citas - Immigration CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Agenda</h2>
+</div>
+
+<!-- Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <p class="stat-number mb-0">{{ stats.today }}</p>
+                <small class="text-muted">Citas Hoy</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card success">
+            <div class="card-body text-center">
+                <p class="stat-number mb-0">{{ stats.this_week }}</p>
+                <small class="text-muted">Esta Semana</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card warning">
+            <div class="card-body text-center">
+                <p class="stat-number mb-0">{{ stats.no_show_rate }}%</p>
+                <small class="text-muted">Tasa No Presentados</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Today -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-calendar-day me-2"></i>Citas de Hoy
+            </div>
+            <div class="card-body p-0">
+                {% if today %}
+                <ul class="list-group list-group-flush">
+                    {% for apt in today %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ apt.title }}</strong>
+                                <br>
+                                <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ apt.location|default:"Sin ubicación" }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-primary">{{ apt.start_time|time:"H:i" }} - {{ apt.end_time|time:"H:i" }}</span>
+                                <br>
+                                <span class="badge bg-{{ apt.status.value }}">{{ apt.status.value|title }}</span>
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-calendar-x fs-1"></i>
+                    <p class="mb-0 mt-2">No hay citas para hoy</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar-week me-2"></i>Próximas Citas (7 días)
+            </div>
+            <div class="card-body p-0">
+                {% if upcoming %}
+                <ul class="list-group list-group-flush">
+                    {% for apt in upcoming %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ apt.title }}</strong>
+                                <br>
+                                <small class="text-muted">{{ apt.start_time|date:"D d/m" }} - {{ apt.location|default:"Sin ubicación" }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="text-primary">{{ apt.start_time|time:"H:i" }}</span>
+                                <br>
+                                <span class="badge bg-{{ apt.status.value }}">{{ apt.status.value|title }}</span>
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0">No hay citas programadas</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

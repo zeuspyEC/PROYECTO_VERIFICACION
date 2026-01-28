@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Solicitud - Immigration CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'application_list' %}">Solicitudes</a></li>
+                <li class="breadcrumb-item active">{{ application.application_type.value|title }}</li>
+            </ol>
+        </nav>
+        <h2 class="mb-0">{{ application.application_type.value|title }} - {{ client.full_name }}</h2>
+    </div>
+    <span class="badge badge-status badge-{{ application.status.value }} fs-6">{{ application.status.value|title }}</span>
+</div>
+
+<div class="row g-4">
+    <!-- Application Info -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Cliente:</dt>
+                    <dd class="col-sm-7"><a href="{% url 'client_detail' client.id %}">{{ client.full_name }}</a></dd>
+
+                    <dt class="col-sm-5">Tipo:</dt>
+                    <dd class="col-sm-7">{{ application.application_type.value|title }}</dd>
+
+                    <dt class="col-sm-5">Destino:</dt>
+                    <dd class="col-sm-7">{{ application.country_of_destination }}</dd>
+
+                    <dt class="col-sm-5">Categoría:</dt>
+                    <dd class="col-sm-7">{{ application.visa_category|default:"-" }}</dd>
+
+                    <dt class="col-sm-5">Fecha Límite:</dt>
+                    <dd class="col-sm-7">
+                        {{ application.due_date|default:"-" }}
+                        {% if application.is_overdue %}
+                        <span class="badge bg-danger">Vencida</span>
+                        {% elif application.days_until_due <= 7 %}
+                        <span class="badge bg-warning">{{ application.days_until_due }} días</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-5">Creada:</dt>
+                    <dd class="col-sm-7">{{ application.created_at|date:"d/m/Y" }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Missing Documents Alert -->
+        {% if missing_docs %}
+        <div class="card mt-4 border-warning">
+            <div class="card-header bg-warning">
+                <h6 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Documentos Faltantes</h6>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for doc in missing_docs %}
+                    <li class="list-group-item">
+                        <i class="bi bi-file-earmark-x text-danger me-2"></i>{{ doc }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'document_upload' client.id %}?app={{ application.id }}" class="btn btn-warning btn-sm w-100">
+                    <i class="bi bi-upload me-2"></i>Subir Documentos
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Documents & Tasks -->
+    <div class="col-md-8">
+        <!-- Documents -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-folder me-2"></i>Documentos</h6>
+                <a href="{% url 'document_upload' client.id %}?app={{ application.id }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-upload"></i> Subir
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if documents %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Documento</th>
+                                <th>Tipo</th>
+                                <th>Vencimiento</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documents %}
+                            <tr>
+                                <td>{{ doc.file_name }}</td>
+                                <td>{{ doc.document_type.value|title }}</td>
+                                <td>{{ doc.expiration_date|default:"-" }}</td>
+                                <td>
+                                    {% if doc.status.value == 'verified' %}
+                                    <span class="badge bg-success">Verificado</span>
+                                    {% elif doc.status.value == 'rejected' %}
+                                    <span class="badge bg-danger">Rechazado</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Pendiente</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0">No hay documentos</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tasks -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-check2-square me-2"></i>Tareas</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if tasks %}
+                <ul class="list-group list-group-flush">
+                    {% for task in tasks %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            {% if task.status.value == 'completed' %}
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <span class="text-decoration-line-through">{{ task.title }}</span>
+                            {% else %}
+                            <i class="bi bi-circle me-2"></i>
+                            {{ task.title }}
+                            {% endif %}
+                            <br>
+                            <small class="text-muted">Vence: {{ task.due_date }}</small>
+                        </div>
+                        {% if task.status.value != 'completed' %}
+                        <form method="post" action="{% url 'task_complete' task.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-check"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0">No hay tareas</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+% Employment Letter Template for Testing PDF Extraction
+% Compile with: pdflatex employment_letter_template.tex
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+% Colors
+\definecolor{companyblue}{RGB}{25, 55, 95}
+
+\begin{document}
+
+% Company Header
+\begin{center}
+{\color{companyblue}\rule{\textwidth}{2pt}}
+
+\vspace{0.5cm}
+
+{\Huge\bfseries\color{companyblue} TECNOLOGIA GLOBAL S.A. DE C.V.}
+
+\vspace{0.2cm}
+
+{\small Av. Reforma 500, Piso 15, Col. Juarez}
+
+{\small Ciudad de Mexico, C.P. 06600}
+
+{\small Tel: (55) 1234-5678 | RFC: TGL980515AB1}
+
+\vspace{0.3cm}
+
+{\color{companyblue}\rule{\textwidth}{2pt}}
+\end{center}
+
+\vspace{1cm}
+
+% Date
+\begin{flushright}
+Ciudad de Mexico, a 26 de Enero de 2026
+\end{flushright}
+
+\vspace{1cm}
+
+% Recipient
+\textbf{A QUIEN CORRESPONDA:}
+
+\vspace{1cm}
+
+% Body
+Por medio de la presente, hacemos constar que el(la) Sr(a). \textbf{JUAN CARLOS PEREZ LOPEZ}, con numero de empleado \textbf{EMP-2024-0156}, labora en nuestra empresa desde el \textbf{15 de Marzo de 2020}, desempenando actualmente el cargo de \textbf{DESARROLLADOR DE SOFTWARE SENIOR} en el Departamento de \textbf{Tecnologia de la Informacion}.
+
+\vspace{0.5cm}
+
+El(la) mencionado(a) empleado(a) percibe un salario mensual bruto de \textbf{\$45,000.00 (CUARENTA Y CINCO MIL PESOS 00/100 M.N.)}, bajo un contrato de tipo \textbf{INDEFINIDO}.
+
+\vspace{0.5cm}
+
+Durante su tiempo en la empresa, ha demostrado ser una persona responsable, comprometida y con excelente desempeno en sus funciones.
+
+\vspace{0.5cm}
+
+Se extiende la presente constancia a peticion del interesado y para los fines legales que a su derecho convenga.
+
+\vspace{2cm}
+
+% Signature
+\begin{center}
+\textbf{ATENTAMENTE}
+
+\vspace{1.5cm}
+
+\rule{6cm}{0.5pt}
+
+\textbf{Lic. Maria Elena Rodriguez Garcia}
+
+Directora de Recursos Humanos
+
+TECNOLOGIA GLOBAL S.A. DE C.V.
+\end{center}
+
+\vspace{2cm}
+
+% Footer
+\begin{center}
+{\footnotesize\color{gray} Esta constancia laboral es valida unicamente con firma y sello original.}
+
+{\footnotesize\color{gray} Documento generado para pruebas del sistema de extraccion.}
+\end{center}
+
+\end{document}

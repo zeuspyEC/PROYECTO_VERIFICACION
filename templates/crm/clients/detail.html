@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ client.full_name }} - Immigration CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'client_list' %}">Clientes</a></li>
+                <li class="breadcrumb-item active">{{ client.full_name }}</li>
+            </ol>
+        </nav>
+        <h2 class="mb-0">{{ client.full_name }}</h2>
+    </div>
+    <div>
+        <a href="{% url 'application_create' client.id %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus-lg me-2"></i>Nueva Solicitud
+        </a>
+        <a href="{% url 'appointment_create' client.id %}" class="btn btn-outline-primary">
+            <i class="bi bi-calendar-plus me-2"></i>Agendar Cita
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Client Info -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-person me-2"></i>Información del Cliente</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Email:</dt>
+                    <dd class="col-sm-7">{{ client.email }}</dd>
+
+                    <dt class="col-sm-5">Teléfono:</dt>
+                    <dd class="col-sm-7">{{ client.phone_number|default:"-" }}</dd>
+
+                    <dt class="col-sm-5">Nacimiento:</dt>
+                    <dd class="col-sm-7">{{ client.date_of_birth }}</dd>
+
+                    <dt class="col-sm-5">Edad:</dt>
+                    <dd class="col-sm-7">{{ client.age }} años</dd>
+
+                    <dt class="col-sm-5">Nacionalidad:</dt>
+                    <dd class="col-sm-7">{{ client.nationality|default:"-" }}</dd>
+
+                    <dt class="col-sm-5">Dirección:</dt>
+                    <dd class="col-sm-7">{{ client.address|default:"-" }}</dd>
+
+                    <dt class="col-sm-5">Registrado:</dt>
+                    <dd class="col-sm-7">{{ client.created_at|date:"d/m/Y" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applications -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Solicitudes</h6>
+                <a href="{% url 'application_create' client.id %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus"></i> Nueva
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Destino</th>
+                                <th>Estado</th>
+                                <th>Fecha Límite</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td>{{ app.application_type.value|title }}</td>
+                                <td>{{ app.country_of_destination }}</td>
+                                <td><span class="badge badge-status badge-{{ app.status.value }}">{{ app.status.value|title }}</span></td>
+                                <td>{{ app.due_date|default:"-" }}</td>
+                                <td>
+                                    <a href="{% url 'application_detail' app.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0">No hay solicitudes registradas</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-folder me-2"></i>Documentos</h6>
+                <a href="{% url 'document_upload' client.id %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-upload"></i> Subir
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if documents %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Tipo</th>
+                                <th>Vencimiento</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documents %}
+                            <tr>
+                                <td>{{ doc.file_name }}</td>
+                                <td>{{ doc.document_type.value|title }}</td>
+                                <td>{{ doc.expiration_date|default:"-" }}</td>
+                                <td><span class="badge bg-{{ doc.status.value }}">{{ doc.status.value|title }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0">No hay documentos registrados</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Appointments -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-calendar-event me-2"></i>Citas</h6>
+                <a href="{% url 'appointment_create' client.id %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus"></i> Agendar
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if appointments %}
+                <ul class="list-group list-group-flush">
+                    {% for apt in appointments %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <div>
+                            <strong>{{ apt.title }}</strong>
+                            <br>
+                            <small class="text-muted">{{ apt.location }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-primary">{{ apt.start_time|date:"d/m/Y H:i" }}</span>
+                            <br>
+                            <span class="badge bg-{{ apt.status.value }}">{{ apt.status.value|title }}</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0">No hay citas programadas</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

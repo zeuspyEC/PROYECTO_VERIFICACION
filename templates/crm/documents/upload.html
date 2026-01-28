@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+
+{% block title %}Cargar Documentos - Immigration CRM{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dropzone {
+        border: 3px dashed #6366f1;
+        border-radius: 16px;
+        padding: 60px 20px;
+        text-align: center;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.dragover {
+        border-color: #4f46e5;
+        background: linear-gradient(135deg, #eef2ff 0%, #c7d2fe 100%);
+        transform: scale(1.02);
+    }
+    .dropzone-icon {
+        font-size: 4rem;
+        color: #6366f1;
+        margin-bottom: 1rem;
+    }
+    .file-item {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .file-item.processing {
+        border-left: 4px solid #f59e0b;
+    }
+    .file-item.success {
+        border-left: 4px solid #10b981;
+    }
+    .file-item.error {
+        border-left: 4px solid #ef4444;
+    }
+    .extraction-preview {
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 10px;
+    }
+    .confidence-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: #e2e8f0;
+        overflow: hidden;
+    }
+    .confidence-fill {
+        height: 100%;
+        transition: width 0.5s ease;
+    }
+    .confidence-high { background: #10b981; }
+    .confidence-medium { background: #f59e0b; }
+    .confidence-low { background: #ef4444; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'client_list' %}">Clientes</a></li>
+                {% if client %}
+                <li class="breadcrumb-item"><a href="{% url 'client_detail' client.id %}">{{ client.full_name }}</a></li>
+                {% endif %}
+                <li class="breadcrumb-item active">Cargar Documentos</li>
+            </ol>
+        </nav>
+        <h2 class="mb-0">Cargar Documentos</h2>
+        {% if client %}
+        <p class="text-muted mb-0">Para: {{ client.full_name }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Dropzone -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="dropzone" id="dropzone">
+                    <i class="bi bi-cloud-arrow-up dropzone-icon"></i>
+                    <h4>Arrastra tus archivos PDF aqui</h4>
+                    <p class="text-muted mb-3">o haz clic para seleccionar</p>
+                    <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('fileInput').click()">
+                        <i class="bi bi-folder2-open me-2"></i>Seleccionar Archivos
+                    </button>
+                    <input type="file" id="fileInput" multiple accept=".pdf" style="display:none">
+                    <p class="text-muted mt-3 mb-0">
+                        <small>Formatos: PDF | Maximo: 5MB por archivo</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- File List -->
+        <div id="fileList">
+            <!-- Files will be added here dynamically -->
+        </div>
+
+        <!-- Submit Button -->
+        <div id="submitSection" style="display:none">
+            <button type="button" class="btn btn-success btn-lg w-100" id="submitBtn" onclick="submitDocuments()">
+                <i class="bi bi-check-circle me-2"></i>Confirmar y Guardar Documentos
+            </button>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Instructions -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Instrucciones</h6>
+            </div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li class="mb-2">Arrastra uno o mas archivos PDF a la zona de carga</li>
+                    <li class="mb-2">El sistema detectara automaticamente el tipo de documento</li>
+                    <li class="mb-2">Se extraeran los datos del documento (nombre, fechas, etc.)</li>
+                    <li class="mb-2">Verifica que los datos extraidos sean correctos</li>
+                    <li class="mb-0">Haz clic en "Confirmar" para guardar</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Document Types -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Tipos Soportados</h6>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="bi bi-passport text-primary me-2"></i> Pasaporte
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="bi bi-bank text-success me-2"></i> Estado de Cuenta
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="bi bi-briefcase text-warning me-2"></i> Carta Laboral
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="bi bi-file-text text-info me-2"></i> Formulario de Visa
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Recent Uploads -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>Resumen</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Archivos seleccionados:</span>
+                    <strong id="fileCount">0</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Procesados:</span>
+                    <strong id="processedCount">0</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Con errores:</span>
+                    <strong id="errorCount" class="text-danger">0</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form for CSRF -->
+<form id="uploadForm" method="post" enctype="multipart/form-data" style="display:none">
+    {% csrf_token %}
+    <input type="hidden" name="client_id" value="{{ client.id }}">
+    {% if app_id %}<input type="hidden" name="application_id" value="{{ app_id }}">{% endif %}
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const clientId = "{{ client.id }}";
+const appId = "{{ app_id|default:'' }}";
+const csrfToken = "{{ csrf_token }}";
+let uploadedFiles = [];
+let processedFiles = [];
+
+// Dropzone functionality
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    dropzone.addEventListener(eventName, preventDefaults, false);
+});
+
+function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+}
+
+['dragenter', 'dragover'].forEach(eventName => {
+    dropzone.addEventListener(eventName, () => dropzone.classList.add('dragover'), false);
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    dropzone.addEventListener(eventName, () => dropzone.classList.remove('dragover'), false);
+});
+
+dropzone.addEventListener('drop', handleDrop, false);
+fileInput.addEventListener('change', handleFileSelect, false);
+
+function handleDrop(e) {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    handleFiles(files);
+}
+
+function handleFileSelect(e) {
+    const files = e.target.files;
+    handleFiles(files);
+}
+
+function handleFiles(files) {
+    [...files].forEach(file => {
+        if (file.type !== 'application/pdf') {
+            showError(`${file.name}: Solo se permiten archivos PDF`);
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showError(`${file.name}: El archivo excede 5MB`);
+            return;
+        }
+        addFileToList(file);
+        processFile(file);
+    });
+    updateCounts();
+}
+
+function addFileToList(file) {
+    const fileId = 'file-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    uploadedFiles.push({ id: fileId, file: file, status: 'processing' });
+
+    const fileList = document.getElementById('fileList');
+    const fileItem = document.createElement('div');
+    fileItem.className = 'file-item processing';
+    fileItem.id = fileId;
+    fileItem.innerHTML = `
+        <div class="d-flex align-items-center flex-grow-1">
+            <i class="bi bi-file-earmark-pdf text-danger fs-3 me-3"></i>
+            <div class="flex-grow-1">
+                <strong>${file.name}</strong>
+                <div class="text-muted small">${(file.size / 1024).toFixed(1)} KB</div>
+                <div class="processing-status">
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>Procesando...</span>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeFile('${fileId}')">
+            <i class="bi bi-trash"></i>
+        </button>
+    `;
+    fileList.appendChild(fileItem);
+}
+
+async function processFile(file) {
+    const fileEntry = uploadedFiles.find(f => f.file === file);
+    if (!fileEntry) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('client_id', clientId);
+    if (appId) formData.append('application_id', appId);
+
+    try {
+        const response = await fetch('/api/documents/extract/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken
+            },
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success' || result.status === 'partial') {
+            fileEntry.status = 'success';
+            fileEntry.extractedData = result;
+            updateFileItem(fileEntry.id, result);
+            processedFiles.push(fileEntry);
+        } else {
+            fileEntry.status = 'error';
+            fileEntry.error = result.errors ? result.errors.join(', ') : 'Error desconocido';
+            updateFileItemError(fileEntry.id, fileEntry.error);
+        }
+    } catch (error) {
+        fileEntry.status = 'error';
+        fileEntry.error = 'Error de conexion';
+        updateFileItemError(fileEntry.id, fileEntry.error);
+    }
+
+    updateCounts();
+    checkShowSubmit();
+}
+
+function updateFileItem(fileId, data) {
+    const fileItem = document.getElementById(fileId);
+    if (!fileItem) return;
+
+    fileItem.className = 'file-item success';
+
+    const docType = data.document_type || 'Desconocido';
+    const confidence = Math.round((data.confidence_score || 0) * 100);
+    const confidenceClass = confidence >= 70 ? 'high' : confidence >= 40 ? 'medium' : 'low';
+
+    let extractedHtml = '';
+    if (data.extracted_data) {
+        const entries = Object.entries(data.extracted_data).slice(0, 4);
+        extractedHtml = entries.map(([key, value]) =>
+            `<div class="d-flex justify-content-between"><span class="text-muted">${formatFieldName(key)}:</span><span>${value}</span></div>`
+        ).join('');
+    }
+
+    const processingStatus = fileItem.querySelector('.processing-status');
+    if (processingStatus) {
+        processingStatus.innerHTML = `
+            <div class="d-flex align-items-center mb-2">
+                <span class="badge bg-success me-2"><i class="bi bi-check"></i> ${formatDocType(docType)}</span>
+                <span class="text-muted small">Confianza: ${confidence}%</span>
+            </div>
+            <div class="confidence-bar">
+                <div class="confidence-fill confidence-${confidenceClass}" style="width: ${confidence}%"></div>
+            </div>
+            ${extractedHtml ? `<div class="extraction-preview mt-2">${extractedHtml}</div>` : ''}
+            ${data.warnings && data.warnings.length ? `<div class="text-warning small mt-2"><i class="bi bi-exclamation-triangle"></i> ${data.warnings[0]}</div>` : ''}
+        `;
+    }
+}
+
+function updateFileItemError(fileId, error) {
+    const fileItem = document.getElementById(fileId);
+    if (!fileItem) return;
+
+    fileItem.className = 'file-item error';
+    const processingStatus = fileItem.querySelector('.processing-status');
+    if (processingStatus) {
+        processingStatus.innerHTML = `
+            <div class="text-danger">
+                <i class="bi bi-x-circle me-1"></i>${error}
+            </div>
+        `;
+    }
+}
+
+function removeFile(fileId) {
+    const index = uploadedFiles.findIndex(f => f.id === fileId);
+    if (index > -1) {
+        uploadedFiles.splice(index, 1);
+    }
+    const pIndex = processedFiles.findIndex(f => f.id === fileId);
+    if (pIndex > -1) {
+        processedFiles.splice(pIndex, 1);
+    }
+    document.getElementById(fileId)?.remove();
+    updateCounts();
+    checkShowSubmit();
+}
+
+function updateCounts() {
+    document.getElementById('fileCount').textContent = uploadedFiles.length;
+    document.getElementById('processedCount').textContent = processedFiles.length;
+    document.getElementById('errorCount').textContent = uploadedFiles.filter(f => f.status === 'error').length;
+}
+
+function checkShowSubmit() {
+    const submitSection = document.getElementById('submitSection');
+    submitSection.style.display = processedFiles.length > 0 ? 'block' : 'none';
+}
+
+async function submitDocuments() {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
+
+    const formData = new FormData();
+    formData.append('client_id', clientId);
+    if (appId) formData.append('application_id', appId);
+
+    processedFiles.forEach((fileEntry, index) => {
+        formData.append(`files[${index}]`, fileEntry.file);
+        formData.append(`data[${index}]`, JSON.stringify(fileEntry.extractedData));
+    });
+
+    try {
+        const response = await fetch('/api/documents/save/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken
+            },
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            window.location.href = result.redirect || "{% url 'client_detail' client.id %}";
+        } else {
+            alert('Error al guardar: ' + (result.error || 'Error desconocido'));
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar y Guardar Documentos';
+        }
+    } catch (error) {
+        alert('Error de conexion');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar y Guardar Documentos';
+    }
+}
+
+function formatDocType(type) {
+    const types = {
+        'passport': 'Pasaporte',
+        'bank_statement': 'Estado de Cuenta',
+        'employment_letter': 'Carta Laboral',
+        'visa_form': 'Formulario de Visa'
+    };
+    return types[type] || type;
+}
+
+function formatFieldName(name) {
+    return name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+}
+
+function showError(message) {
+    alert(message);
+}
+</script>
+{% endblock %}

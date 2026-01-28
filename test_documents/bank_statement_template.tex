@@ -1,0 +1,117 @@
+% Bank Statement Template for Testing PDF Extraction
+% Compile with: pdflatex bank_statement_template.tex
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\geometry{margin=2cm}
+\pagestyle{fancy}
+
+% Colors
+\definecolor{bankblue}{RGB}{0, 47, 108}
+\definecolor{bankgray}{RGB}{240, 240, 240}
+
+% Header
+\fancyhf{}
+\fancyhead[L]{\color{bankblue}\Large\bfseries BANCO NACIONAL DE MEXICO}
+\fancyhead[R]{\color{bankblue}Estado de Cuenta}
+\renewcommand{\headrulewidth}{2pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{bankblue}\leaders\hrule height \headrulewidth\hfill}}
+
+\begin{document}
+
+\vspace{1cm}
+
+% Account Info Box
+\begin{center}
+\fcolorbox{bankblue}{bankgray}{
+\begin{minipage}{0.9\textwidth}
+\vspace{0.5cm}
+\begin{tabularx}{\textwidth}{XX}
+\textbf{Nombre del Cliente:} & JUAN CARLOS PEREZ LOPEZ \\
+\textbf{Numero de Cuenta:} & 0123-4567-8901-2345 \\
+\textbf{CLABE:} & 012345678901234567 \\
+\textbf{Tipo de Cuenta:} & Cuenta de Ahorro \\
+\textbf{Moneda:} & MXN (Pesos Mexicanos) \\
+\end{tabularx}
+\vspace{0.5cm}
+\end{minipage}
+}
+\end{center}
+
+\vspace{0.5cm}
+
+% Statement Period
+\begin{center}
+{\large\bfseries Periodo: Del 01/01/2026 al 31/01/2026}
+\end{center}
+
+\vspace{0.5cm}
+
+% Summary
+\begin{center}
+\begin{tabularx}{0.8\textwidth}{|X|r|}
+\hline
+\rowcolor{bankblue}\color{white}\textbf{Resumen} & \color{white}\textbf{Monto} \\
+\hline
+Saldo Inicial: & \$45,230.50 \\
+\hline
+Total Depositos: & \$25,000.00 \\
+\hline
+Total Retiros: & \$12,500.00 \\
+\hline
+\rowcolor{bankgray}\textbf{Saldo Final:} & \textbf{\$57,730.50} \\
+\hline
+\end{tabularx}
+\end{center}
+
+\vspace{1cm}
+
+% Transactions
+{\large\bfseries Movimientos del Periodo}
+
+\vspace{0.5cm}
+
+\begin{tabularx}{\textwidth}{|l|X|r|r|}
+\hline
+\rowcolor{bankblue}\color{white}\textbf{Fecha} & \color{white}\textbf{Descripcion} & \color{white}\textbf{Deposito} & \color{white}\textbf{Retiro} \\
+\hline
+02/01/2026 & Deposito Nomina - EMPRESA ABC & \$15,000.00 & \\
+\hline
+05/01/2026 & Pago Servicios - CFE & & \$1,200.00 \\
+\hline
+08/01/2026 & Transferencia Recibida & \$5,000.00 & \\
+\hline
+12/01/2026 & Retiro ATM & & \$3,000.00 \\
+\hline
+15/01/2026 & Deposito Efectivo & \$5,000.00 & \\
+\hline
+18/01/2026 & Pago Tarjeta Credito & & \$5,800.00 \\
+\hline
+25/01/2026 & Transferencia Enviada & & \$2,500.00 \\
+\hline
+\end{tabularx}
+
+\vspace{1cm}
+
+% Footer
+\begin{center}
+\rule{0.8\textwidth}{0.5pt}
+
+{\small Este estado de cuenta corresponde al periodo indicado.}
+
+{\small Para aclaraciones comuniquese al 01-800-BANCO (22626)}
+
+\vspace{0.5cm}
+
+{\footnotesize\color{gray} Documento generado para pruebas del sistema de extraccion.}
+\end{center}
+
+\end{document}

@@ -1,0 +1,442 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel de Carga - Immigration CRM{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dropzone {
+        border: 3px dashed #6366f1;
+        border-radius: 16px;
+        padding: 3rem 1.5rem;
+        text-align: center;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.dragover {
+        border-color: #4f46e5;
+        background: linear-gradient(135deg, #eef2ff 0%, #c7d2fe 100%);
+        transform: scale(1.01);
+    }
+    .dropzone-icon { font-size: 3.5rem; color: #6366f1; }
+    .file-card {
+        background: white;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .file-card-header {
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .file-card-body { padding: 1rem; }
+    .file-card.processing { border-left: 4px solid #f59e0b; }
+    .file-card.success { border-left: 4px solid #10b981; }
+    .file-card.error { border-left: 4px solid #ef4444; }
+    .extracted-field {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.35rem 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+    }
+    .extracted-field:last-child { border-bottom: none; }
+    .extracted-field .field-label {
+        color: #6b7280;
+        font-weight: 500;
+        min-width: 120px;
+    }
+    .extracted-field .field-value {
+        color: #1f2937;
+        font-weight: 600;
+        text-align: right;
+        word-break: break-word;
+    }
+    .confidence-bar {
+        height: 6px;
+        border-radius: 3px;
+        background: #e2e8f0;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+    .confidence-fill { height: 100%; transition: width 0.5s ease; }
+    .confidence-high { background: #10b981; }
+    .confidence-medium { background: #f59e0b; }
+    .confidence-low { background: #ef4444; }
+    .saved-list { margin-top: 1rem; }
+    .saved-item {
+        padding: 0.75rem;
+        background: #f0fdf4;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        border-left: 3px solid #10b981;
+    }
+    @media (max-width: 767.98px) {
+        .dropzone { padding: 2rem 1rem; }
+        .dropzone-icon { font-size: 2.5rem; }
+        .extracted-field { flex-direction: column; }
+        .extracted-field .field-value { text-align: left; margin-top: 0.15rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Panel de Carga de Documentos</h1>
+    <p class="page-subtitle">Arrastra archivos PDF para crear clientes automaticamente</p>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-4">
+        <div class="stat-card text-center">
+            <div class="stat-value">{{ stats.total|default:0 }}</div>
+            <div class="stat-label">Total Docs</div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="stat-card text-center">
+            <div class="stat-value text-warning">{{ stats.by_status.pending|default:0 }}</div>
+            <div class="stat-label">Pendientes</div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="stat-card text-center">
+            <div class="stat-value text-success">{{ stats.by_status.verified|default:0 }}</div>
+            <div class="stat-label">Verificados</div>
+        </div>
+    </div>
+</div>
+
+<!-- Dropzone -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="dropzone" id="dropzone">
+            <i class="bi bi-cloud-arrow-up dropzone-icon d-block mb-2"></i>
+            <h4>Arrastra tus archivos PDF aqui</h4>
+            <p class="text-muted mb-3">El sistema extrae los datos y crea los clientes automaticamente</p>
+            <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('fileInput').click()">
+                <i class="bi bi-folder2-open me-2"></i>Seleccionar Archivos
+            </button>
+            <input type="file" id="fileInput" multiple accept=".pdf" style="display:none">
+            <p class="text-muted mt-3 mb-0"><small>Formatos: PDF | Maximo: 5MB por archivo</small></p>
+        </div>
+    </div>
+</div>
+
+<!-- File List (dynamically populated) -->
+<div id="fileList"></div>
+
+<!-- Submit Button -->
+<div id="submitSection" style="display:none" class="mb-4">
+    <button type="button" class="btn btn-success btn-lg w-100" id="submitBtn" onclick="submitDocuments()">
+        <i class="bi bi-check-circle me-2"></i>Confirmar y Guardar Documentos
+    </button>
+</div>
+
+<!-- Saved Documents -->
+<div id="savedSection" style="display:none" class="mb-4">
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <i class="bi bi-check-circle me-2"></i>Documentos Guardados
+        </div>
+        <div class="card-body saved-list" id="savedList"></div>
+    </div>
+</div>
+
+<!-- Recent uploads table -->
+{% if recent_docs %}
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-clock-history me-2"></i>Documentos Recientes
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Archivo</th>
+                        <th class="d-none d-md-table-cell">Cliente</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in recent_docs %}
+                    <tr>
+                        <td class="text-truncate" style="max-width:200px">{{ doc.file_name }}</td>
+                        <td class="d-none d-md-table-cell">{{ doc.client_name|default:"-" }}</td>
+                        <td><span class="badge bg-{{ doc.status_color }}">{{ doc.status.value }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<form id="uploadForm" method="post" enctype="multipart/form-data" style="display:none">
+    {% csrf_token %}
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const csrfToken = "{{ csrf_token }}";
+let uploadedFiles = [];
+let processedFiles = [];
+
+const FIELD_LABELS = {
+    'full_name': 'Nombre Completo',
+    'date_of_birth': 'Fecha Nacimiento',
+    'nationality': 'Nacionalidad',
+    'email': 'Email',
+    'phone': 'Telefono',
+    'address': 'Direccion',
+    'visa_type': 'Tipo de Visa',
+    'destination_country': 'Pais Destino',
+    'visa_category': 'Categoria',
+    'passport_number': 'No. Pasaporte',
+    'passport_issue_date': 'Emision Pasaporte',
+    'passport_expiration_date': 'Vencimiento Pasaporte',
+    'company': 'Empresa',
+    'position': 'Cargo',
+    'salary': 'Salario',
+    'observations': 'Observaciones',
+    'applicant_name': 'Nombre',
+    'account_holder': 'Titular',
+    'account_number': 'No. Cuenta',
+    'employee_name': 'Empleado',
+    'company_name': 'Empresa',
+};
+
+const DOC_TYPES = {
+    'visa_form': 'Solicitud de Visa',
+    'passport': 'Pasaporte',
+    'bank_statement': 'Estado de Cuenta',
+    'employment_letter': 'Carta Laboral',
+};
+
+// Dropzone
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => {
+    dropzone.addEventListener(e, ev => { ev.preventDefault(); ev.stopPropagation(); }, false);
+});
+['dragenter', 'dragover'].forEach(e => {
+    dropzone.addEventListener(e, () => dropzone.classList.add('dragover'), false);
+});
+['dragleave', 'drop'].forEach(e => {
+    dropzone.addEventListener(e, () => dropzone.classList.remove('dragover'), false);
+});
+dropzone.addEventListener('drop', e => handleFiles(e.dataTransfer.files), false);
+fileInput.addEventListener('change', e => handleFiles(e.target.files), false);
+
+function handleFiles(files) {
+    [...files].forEach(file => {
+        if (file.type !== 'application/pdf') {
+            showToast(`${file.name}: Solo se permiten PDF`, 'danger');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showToast(`${file.name}: Excede 5MB`, 'danger');
+            return;
+        }
+        addFileCard(file);
+        processFile(file);
+    });
+}
+
+function addFileCard(file) {
+    const fileId = 'file-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6);
+    uploadedFiles.push({ id: fileId, file: file, status: 'processing' });
+
+    const html = `
+    <div class="file-card processing" id="${fileId}">
+        <div class="file-card-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-file-earmark-pdf text-danger fs-4"></i>
+                <div>
+                    <strong class="d-block">${file.name}</strong>
+                    <small class="text-muted">${(file.size / 1024).toFixed(1)} KB</small>
+                </div>
+            </div>
+            <button class="btn btn-outline-danger btn-sm" onclick="removeFile('${fileId}')">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+        <div class="file-card-body" id="${fileId}-body">
+            <div class="d-flex align-items-center text-warning">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Analizando documento...
+            </div>
+        </div>
+    </div>`;
+
+    document.getElementById('fileList').insertAdjacentHTML('beforeend', html);
+}
+
+async function processFile(file) {
+    const entry = uploadedFiles.find(f => f.file === file);
+    if (!entry) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        const response = await fetch('/api/documents/extract/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken },
+            body: formData
+        });
+        const result = await response.json();
+
+        if (result.status === 'success' || result.status === 'partial') {
+            entry.status = 'success';
+            entry.extractedData = result;
+            processedFiles.push(entry);
+            renderSuccess(entry.id, result);
+        } else {
+            entry.status = 'error';
+            renderError(entry.id, result.errors ? result.errors.join(', ') : 'Error al procesar');
+        }
+    } catch (err) {
+        entry.status = 'error';
+        renderError(entry.id, 'Error de conexion');
+    }
+    checkShowSubmit();
+}
+
+function renderSuccess(fileId, data) {
+    const card = document.getElementById(fileId);
+    if (!card) return;
+    card.className = 'file-card success';
+
+    const docType = data.document_type || 'otro';
+    const confidence = Math.round((data.confidence_score || 0) * 100);
+    const confClass = confidence >= 70 ? 'high' : confidence >= 40 ? 'medium' : 'low';
+
+    let fieldsHtml = '';
+    if (data.extracted_data) {
+        for (const [key, value] of Object.entries(data.extracted_data)) {
+            if (!value || value.length > 200) continue;
+            const label = FIELD_LABELS[key] || key.replace(/_/g, ' ');
+            fieldsHtml += `<div class="extracted-field">
+                <span class="field-label">${label}</span>
+                <span class="field-value">${value}</span>
+            </div>`;
+        }
+    }
+
+    const body = document.getElementById(fileId + '-body');
+    body.innerHTML = `
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge bg-success"><i class="bi bi-check me-1"></i>${DOC_TYPES[docType] || docType}</span>
+            <small class="text-muted">Confianza: ${confidence}%</small>
+        </div>
+        <div class="confidence-bar"><div class="confidence-fill confidence-${confClass}" style="width:${confidence}%"></div></div>
+        ${fieldsHtml ? `<div class="mt-3">${fieldsHtml}</div>` : '<p class="text-muted mt-2 mb-0">No se extrajeron campos</p>'}
+        ${data.warnings && data.warnings.length ? `<div class="alert alert-warning mt-2 mb-0 py-1 px-2 small">${data.warnings[0]}</div>` : ''}
+    `;
+}
+
+function renderError(fileId, error) {
+    const card = document.getElementById(fileId);
+    if (!card) return;
+    card.className = 'file-card error';
+    const body = document.getElementById(fileId + '-body');
+    body.innerHTML = `<div class="text-danger"><i class="bi bi-x-circle me-2"></i>${error}</div>`;
+}
+
+function removeFile(fileId) {
+    uploadedFiles = uploadedFiles.filter(f => f.id !== fileId);
+    processedFiles = processedFiles.filter(f => f.id !== fileId);
+    document.getElementById(fileId)?.remove();
+    checkShowSubmit();
+}
+
+function checkShowSubmit() {
+    document.getElementById('submitSection').style.display = processedFiles.length > 0 ? 'block' : 'none';
+}
+
+async function submitDocuments() {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando y creando clientes...';
+
+    const formData = new FormData();
+
+    processedFiles.forEach((entry, index) => {
+        formData.append(`files[${index}]`, entry.file);
+        formData.append(`data[${index}]`, JSON.stringify(entry.extractedData));
+    });
+
+    try {
+        const response = await fetch('/api/documents/save/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken },
+            body: formData
+        });
+        const result = await response.json();
+
+        if (result.success) {
+            // Show saved results
+            document.getElementById('submitSection').style.display = 'none';
+            document.getElementById('fileList').innerHTML = '';
+
+            const savedSection = document.getElementById('savedSection');
+            savedSection.style.display = 'block';
+
+            const savedList = document.getElementById('savedList');
+            savedList.innerHTML = '';
+
+            if (result.saved_docs) {
+                result.saved_docs.forEach(doc => {
+                    savedList.innerHTML += `
+                    <div class="saved-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>${doc.client_name}</strong>
+                                <small class="text-muted d-block ms-4">${doc.file_name}</small>
+                            </div>
+                            <a href="/clients/${doc.client_id}/" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Ver
+                            </a>
+                        </div>
+                    </div>`;
+                });
+            }
+
+            showToast(`${result.saved_count} documento(s) guardado(s)`, 'success');
+            uploadedFiles = [];
+            processedFiles = [];
+        } else {
+            showToast('Error: ' + (result.error || 'Error desconocido'), 'danger');
+            if (result.errors && result.errors.length) {
+                result.errors.forEach(e => console.error(e));
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar y Guardar Documentos';
+        }
+    } catch (err) {
+        showToast('Error de conexion', 'danger');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar y Guardar Documentos';
+    }
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} alert-floating`;
+    toast.innerHTML = `${message}<button type="button" class="btn-close ms-2" onclick="this.parentElement.remove()"></button>`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+</script>
+{% endblock %}

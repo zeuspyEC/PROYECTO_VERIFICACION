@@ -1,0 +1,48 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+ENV/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.behave/
+reports/
+
+# Development
+*.log
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+*.md
+!README.md
+
+# Test documents (LaTeX sources)
+test_documents/*.tex
+test_documents/*.aux
+test_documents/*.log
+
+# DO NOT IGNORE - Required for Firebase
+# !serviceAccountKey.json
+# !proyecto-verificacion-*.json
